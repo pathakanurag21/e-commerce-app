@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - DevStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .order-card {
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border, #e2e8f0);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border, #e2e8f0);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .badge-success {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+            <a href="index.html" style="text-decoration:none; color:inherit;">DevStore <span>.</span></a>
+        </div>
+        <div class="nav-controls">
+            <a href="index.html" class="nav-btn" style="text-decoration:none;">🛒 Shop</a>
+            <a href="orders.html" class="nav-btn" style="text-decoration:none;">📦 My Orders</a>
+            <a href="login.html" class="nav-btn" style="text-decoration:none;">👤 Account</a>
+        </div>
+    </header>
+
+    <main class="container" style="max-width: 900px; margin: 2rem auto; padding: 0 1rem;">
+        <h2 style="margin-bottom: 1.5rem;">Your Order History</h2>
+        <div id="ordersContainer">
+            <p>Loading your orders...</p>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('ordersContainer');
+            const token = localStorage.getItem('userToken');
+
+            if (!token) {
+                container.innerHTML = `
+                    <div class="order-card" style="text-align: center; color: #ef4444;">
+                        <p>You are not logged in. Please <a href="login.html" style="color: #2563eb; font-weight: bold;">Login</a> to view your order history.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const res = await fetch('http://localhost:5000/api/orders/myorders', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({ message: 'Failed to fetch orders' }));
+                    container.innerHTML = `<p style="color: #ef4444;">${errData.message || 'Error fetching orders.'}</p>`;
+                    return;
+                }
+
+                const orders = await res.json();
+
+                if (!Array.isArray(orders) || orders.length === 0) {
+                    container.innerHTML = `
+                        <div class="order-card" style="text-align: center;">
+                            <p>No past orders found.</p>
+                            <a href="index.html" class="btn btn-primary" style="display: inline-block; margin-top: 1rem; text-decoration: none;">Start Shopping</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = orders.map(o => {
+                    const itemsList = o.orderItems.map(item => {
+                        const name = item.name || 'Product';
+                        const qty = item.quantity || item.qty || 1;
+                        const price = (item.price || 0).toFixed(2);
+                        return `<li><strong>${name}</strong> — Qty: ${qty} ($${price} each)</li>`;
+                    }).join('');
+
+                    const total = (o.totalPrice || 0).toFixed(2);
+                    const orderDate = new Date(o.createdAt).toLocaleDateString();
+                    const status = o.status || 'Processing';
+
+                    return `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <strong>Order ID:</strong> #${o._id}<br>
+                                    <small style="opacity: 0.8;">Placed on: ${orderDate}</small>
+                                </div>
+                                <span class="badge-success">${status}</span>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem;">Items Ordered:</h4>
+                                <ul style="margin: 0.5rem 0 1rem 1.5rem; line-height: 1.6;">
+                                    ${itemsList}
+                                </ul>
+                                <p style="font-size: 1.1rem; border-top: 1px dashed var(--border, #ccc); padding-top: 0.5rem;">
+                                    <strong>Total Paid:</strong> $${total}
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<p style="color: #ef4444;">Failed to connect to backend server. Make sure `node server.js` is running.</p>';
+            }
+        });
+    </script>
+</body>
+</html>

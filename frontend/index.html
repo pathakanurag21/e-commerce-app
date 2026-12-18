@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevStore - Modern E-Commerce</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="logo"><a href="index.html" style="text-decoration: none; color: inherit;">DevStore <span>.</span></a></div>
+        <div class="nav-controls">
+            <button id="themeToggleBtn" class="nav-btn">🌙 Dark Mode</button>
+            <a href="login.html" class="nav-btn" style="text-decoration: none;">👤 Account</a>
+            <a href="orders.html" class="nav-btn" style="text-decoration: none;">📦 My Orders</a>
+            <button id="cartBtn" class="nav-btn cart-btn">
+                🛒 Cart (<span id="cartCount">0</span>)
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        
+        <!-- API Toggle Banner -->
+        <div class="api-toggle-box">
+            <label class="switch">
+                <input type="checkbox" id="backendToggle" checked>
+                <span class="slider"></span>
+            </label>
+            <span id="toggleLabel">Using Simulated Data (Toggle OFF to fetch real Express APIs)</span>
+        </div>
+
+        <h2 style="margin-bottom: 1.5rem;">Featured Products</h2>
+
+        <!-- Dynamic Product Catalog Grid -->
+        <div id="productGrid" class="product-grid">
+            <p>Loading products...</p>
+        </div>
+    </main>
+
+    <!-- Slide-Out Cart Drawer -->
+    <div class="cart-drawer-overlay" id="cartOverlay"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button id="closeCartBtn" class="close-btn">&times;</button>
+        </div>
+
+        <div class="cart-body" id="cartBody">
+            <p class="empty-msg">Your cart is currently empty.</p>
+        </div>
+
+        <div class="cart-footer">
+            <div class="coupon-box">
+                <input type="text" id="couponCode" placeholder="Enter coupon (SAVE10)">
+                <button id="applyCouponBtn" class="btn btn-secondary">Apply</button>
+            </div>
+            
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotalPrice">$0.00</span>
+            </div>
+
+            <button id="checkoutBtn" class="btn btn-success">Proceed to Order</button>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-content">
+            <h2>🎉 Order Confirmed!</h2>
+            <p>Thank you for your order. Your transaction was processed successfully.</p>
+            <p><strong>Order ID:</strong> <span id="modalOrderId">#ORD-9981</span></p>
+            <p><strong>Total Paid:</strong> <span id="modalOrderTotal">$0.00</span></p>
+            <button id="closeModalBtn" class="btn btn-primary">Close</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
